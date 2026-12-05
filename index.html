@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snakes &amp; Ladders: Graph Description Challenge</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--ink:#2b1055;--pink:#ff3d8b;--yel:#ffd23f;--grn:#1fc77a;--blu:#2d9cff;--red:#ff4b4b;--card:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Fredoka,Tahoma,"Segoe UI",sans-serif;color:var(--ink);
+background:radial-gradient(circle at 15% 10%,#ff9a3c 0,transparent 35%),radial-gradient(circle at 90% 20%,#3dd6ff 0,transparent 35%),radial-gradient(circle at 50% 100%,#ff3d8b 0,transparent 45%),#6a2cff;background-attachment:fixed}
+h1,h2,.big{font-family:Fredoka,Fredoka,sans-serif;font-weight:400}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#fff}
+header h1{margin:0;font-size:clamp(24px,5vw,40px);text-shadow:0 3px 0 #2b1055}
+.btn{border:0;border-radius:16px;padding:11px 20px;font:900 17px Fredoka,sans-serif;cursor:pointer;color:#fff;background:var(--pink);box-shadow:0 5px 0 #b0215f;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b0215f}
+.btn.y{background:var(--yel);color:var(--ink);box-shadow:0 5px 0 #c99a00}
+.btn.g{background:var(--grn);box-shadow:0 5px 0 #0e8a52}
+.btn.b{background:var(--blu);box-shadow:0 5px 0 #1366b5}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border-radius:26px;padding:18px;box-shadow:0 10px 0 rgba(43,16,85,.35)}
+.hero{text-align:center;padding:30px 18px;margin-top:22px}
+.hero .big{font-size:clamp(34px,8vw,64px);margin:0;color:var(--pink);text-shadow:0 4px 0 var(--yel)}
+.hero p{font-size:18px;font-weight:700}
+.emoji-row{font-size:46px;letter-spacing:6px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+input.name{width:min(420px,100%);padding:14px;border-radius:16px;border:4px solid var(--blu);font:700 20px Fredoka,sans-serif;text-align:center;color:var(--ink)}
+.game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:12px}
+@media(max-width:820px){.game{grid-template-columns:1fr}}
+.board{position:relative;aspect-ratio:6/5;border-radius:22px;overflow:hidden;border:6px solid var(--ink);background:#fff;direction:ltr}
+.cell{position:absolute;width:16.6667%;height:20%;display:flex;align-items:flex-start;justify-content:flex-start;padding:4px 6px;font:900 clamp(11px,2.2vw,18px) Fredoka,sans-serif;color:rgba(43,16,85,.75)}
+.cell.end{background:linear-gradient(135deg,#ffd23f,#ff9a3c)!important;font-size:clamp(16px,3.4vw,30px);align-items:center;justify-content:center}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.token{position:absolute;width:16.6667%;height:20%;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,6vw,52px);transition:left .22s ease,top .22s ease;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));z-index:3}
+.token.hop{animation:hop .22s}
+@keyframes hop{50%{transform:translateY(-16px) scale(1.2)}}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--ink);color:#fff;border-radius:999px;padding:5px 14px;font-weight:900;font-size:15px}
+.chip.y{background:var(--yel);color:var(--ink)}
+.q{font-size:clamp(18px,3vw,23px);font-weight:900;line-height:1.5;margin:6px 0 12px;direction:ltr;text-align:left;white-space:pre-line}
+.opts{display:grid;gap:9px;direction:ltr}
+.opt{border:4px solid var(--ink);border-radius:16px;background:#fff;padding:11px 14px;font:700 17px Fredoka,sans-serif;text-align:left;cursor:pointer;color:var(--ink);transition:transform .1s,background .15s}
+.opt:hover:not(:disabled){transform:scale(1.02);background:#fff6c9}
+.opt.ok{background:var(--grn);color:#fff;border-color:#0e8a52}
+.opt.no{background:var(--red);color:#fff;border-color:#a32020;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.msg{min-height:30px;font-weight:900;font-size:18px;margin-top:10px;text-align:center}
+.dice{font-size:70px;text-align:center;line-height:1}
+.dice.roll{animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.modal{position:fixed;inset:0;background:rgba(20,5,50,.75);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal.on{display:flex}
+.modal .card{width:min(980px,100%);max-height:90vh;overflow:auto}
+.tbl{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th{background:var(--ink);color:#fff;padding:8px;position:sticky;top:0}
+td{padding:7px 8px;border-bottom:2px solid #eee;text-align:center}
+tr:nth-child(even) td{background:#f6f0ff}
+td.l{text-align:left;direction:ltr}
+.good{color:#0e8a52;font-weight:900}.bad{color:#c62828;font-weight:900}
+.podium li{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 14px;margin:8px 0;border-radius:18px;font-weight:900;font-size:18px;background:#f6f0ff}
+.podium li:nth-child(1){background:linear-gradient(90deg,#ffe27a,#ffb300)}
+.podium li:nth-child(2){background:linear-gradient(90deg,#eceff4,#c3cad6)}
+.podium li:nth-child(3){background:linear-gradient(90deg,#ffd1a8,#e08a4b)}
+.podium ul{padding:0;margin:0}
+.trophy{font-size:clamp(90px,22vw,170px);animation:pop 1.2s ease-in-out infinite alternate;text-align:center;line-height:1}
+@keyframes pop{to{transform:scale(1.12) rotate(-5deg)}}
+.conf{position:fixed;top:-30px;font-size:26px;animation:fall linear forwards;z-index:60;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.hide{display:none!important}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:13px;opacity:.75;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🐍 Snakes &amp; Ladders 🪜 Graph Description Challenge</h1>
+  <div class="tabs">
+    <button class="btn y" id="bTop">🏅 Top 5</button>
+  </div>
+</header>
+
+<section id="start" class="card hero">
+  <div class="emoji-row">🎲🪜🐍🏆</div>
+  <h2 class="big">Can you reach square 30?</h2>
+  <p>Answer each question correctly to earn a dice roll and move forward. Ladders lift you up, snakes drag you down!</p>
+  <button class="btn g" id="bName" style="font-size:22px">✍️ Enter your name &amp; start</button>
+</section>
+
+<section id="play" class="game hide">
+  <div>
+    <div class="board" id="board"></div>
+  </div>
+  <div class="card">
+    <div class="stats">
+      <span class="chip" id="cName"></span>
+      <span class="chip y" id="cScore"></span>
+      <span class="chip" id="cPos"></span>
+      <span class="chip" id="cQ"></span>
+    </div>
+    <div id="qBox">
+      <div class="q" id="qText"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div id="diceBox" class="hide">
+      <div class="dice" id="dice">🎲</div>
+      <div style="text-align:center;margin-top:10px"><button class="btn y" id="bRoll">🎲 Roll the dice</button></div>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+</section>
+
+<section id="end" class="card hero hide">
+  <div class="trophy" id="trophy">🏆</div>
+  <h2 class="big" id="endTitle"></h2>
+  <p id="endSub"></p>
+  <div class="podium" id="endTop" style="max-width:520px;margin:0 auto;text-align:left"></div>
+  <p style="margin-top:16px">
+    <button class="btn g" id="bAgain">🔁 Play again</button>
+   
+  </p>
+</section>
+</div>
+
+<div class="modal" id="mName"><div class="card hero" style="margin:0;max-width:520px">
+  <div class="emoji-row">🧑‍🏫</div>
+  <h2 class="big" style="font-size:34px;margin:6px 0">Teacher’s name</h2>
+  <input class="name" id="inName" maxlength="40" placeholder="Type your name here" autocomplete="off">
+  <p><button class="btn g" id="bGo">🚀 Start playing</button> <button class="btn" id="bCancel">Cancel</button></p>
+</div></div>
+
+<div class="modal" id="mTop"><div class="card" style="max-width:560px">
+  <h2 class="big" style="text-align:center;font-size:34px;margin:0">🏅 Hall of Fame: Top 5</h2>
+  <div class="podium" id="topList"></div>
+  <p style="text-align:center"><button class="btn" id="bTopClose">Close</button></p>
+</div></div>
+
+<script>
+var Q=[
+[`The number of students using the school library increased from 100 to 150 over three months. Which verb best describes this change?`,["Decreased","Rose","Fluctuated","Remained stable"],1],
+[`The temperature increased slowly and regularly over four hours. Which adverb best describes the change?`,["Sharply","Dramatically","Steadily","Suddenly"],2],
+[`The percentage of successful students dropped from 90% to 60% in a short period. Which expression best describes this change?`,["Fell sharply","Rose gradually","Remained constant","Increased slightly"],0],
+[`The sales figure was 48, but the report gives an estimated value of 50. Which expression is most appropriate?`,["Exactly 50","Approximately 50","More than 60","Less than 30"],1],
+[`Which sentence correctly describes a gradual increase?`,["The number decreased sharply.","The number remained unchanged.","The number increased gradually.","The number fluctuated dramatically."],2],
+[`Choose the correct expression to complete the sentence:\n"The number of boys was higher than the number of girls, ______ the number of girls increased more quickly."`,["because","whereas","therefore","so"],1],
+[`Which sentence correctly uses twice as high as?`,["The temperature is twice as high than yesterday.","The temperature is twice as high as yesterday's temperature.","The temperature is twice higher as yesterday.","The temperature is twice high than yesterday."],1],
+[`Choose the correct expression:\n"Class A achieved 80 marks, ______ Class B achieved only 60 marks."`,["whereas","because","therefore","consequently"],0],
+[`Which expression is used to introduce a contrasting idea?`,["Similarly","In contrast","As a result","For example"],1],
+[`The amount of rainfall increased while the temperature decreased. This indicates:`,["A positive correlation","A negative correlation","No correlation","A stable trend"],1],
+[`When two variables increase together, they may have:`,["A negative correlation","No relationship","A positive correlation","An outlier"],2],
+[`Which sentence correctly describes a positive correlation?`,["As study time increases, test scores tend to increase.","As study time increases, test scores always decrease.","Study time has no relationship with test scores.","Test scores remain constant in all cases."],0],
+[`What does the expression "correlation does not necessarily imply causation" mean?`,["One variable always causes the other to change.","Two variables can be related without one causing the other.","Correlation and causation have exactly the same meaning.","Data cannot show relationships between variables."],1],
+[`In a data set, most values are between 20 and 30, but one value is 85. This unusual value is called:`,["A trend","A correlation","An outlier","An average"],2],
+[`What should a researcher do when identifying an outlier?`,["Remove it immediately.","Ignore it completely.","Investigate it before deciding how to treat it.","Replace it with the average automatically."],2],
+[`Which expression is most suitable for highlighting an important feature in a graph?`,["The most significant feature is…","I don't understand the graph.","The graph is very beautiful.","There is nothing to notice."],0],
+[`Which sentence presents an interpretation rather than simply reporting a number?`,["The temperature was 25°C.","The figure increased from 10 to 20.","The data suggest that higher temperatures may be associated with increased plant growth.","The graph contains five columns."],2],
+[`A teacher wants to describe a change of approximately 15%. Which sentence is most appropriate?`,["The figure increased by approximately 15%.","The figure increased exactly 15% without calculation.","The figure increased approximately sharply.","The figure increased by nearly gradually."],0],
+[`Which statement is scientifically appropriate when describing a graph?`,["The data prove that one factor caused the other in every case.","The data suggest a possible relationship between the two variables.","The graph always explains the reason for every change.","Every unusual value must be incorrect."],1],
+[`Which of the following is the best overall description of a graph?`,["The graph is interesting and colourful.","There are many numbers in the graph.","Overall, the data show a steady increase, followed by a slight decline towards the end.","I can see a line and some points."],2]
+];
+var N=30, LAD={2:10,7:16,13:22,19:26}, SNK={28:14,24:9,18:5,21:8};
+var PAL=["#ffe0ec","#dff6ff","#e4ffd9","#fff3c4","#eadcff","#ffe5cf"];
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function cellXY(n){var i=n-1,r=Math.floor(i/6),c=r%2===0?i%6:5-i%6;return{c:c,r:r,x:c*100+50,y:(4-r)*100+50}}
+
+/* ---------- storage ---------- */
+/* Paste the Google Apps Script Web App URL between the quotes below */
+var SCRIPT_URL="https://script.google.com/macros/s/AKfycbxPxRzXB4YUbKK2fL-U1uLoGrgdpefFki-ELgz6cySBFRAmj7T5Nygn90qUCxkhW3Jg5Q/exec",all=[],lastName="";
+function configured(){return SCRIPT_URL.indexOf("https://")===0}
+try{all=JSON.parse(localStorage.getItem("slq_players")||"[]")}catch(e){all=[]}
+function upsertLocal(d){var k=all.findIndex(function(p){return p.id===d.id});if(k>-1)all[k]=d;else all.push(d);try{localStorage.setItem("slq_players",JSON.stringify(all))}catch(e){}}
+function snap(){return JSON.parse(JSON.stringify(me))}
+function save(){
+  var d=snap();upsertLocal(d);
+  if(configured()){try{fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).catch(function(){})}catch(e){}}
+}
+function refreshTop(cb){
+  if(!configured()){cb();return}
+  fetch(SCRIPT_URL).then(function(r){return r.json()}).then(function(rows){
+    if(Array.isArray(rows)){all=rows;if(me&&!rows.some(function(r){return r.id===me.id}))all.push(snap())}
+  }).catch(function(){}).then(cb);
+}
+
+/* ---------- state ---------- */
+var me=null,queue=[],cur=null,busy=false;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){["start","play","end"].forEach(function(s){$(s).classList.toggle("hide",s!==id)})}
+function newPlayer(name){
+  me={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:name,entered:Date.now(),
+   pos:1,score:0,turns:0,right:0,wrong:0,finished:false,finishedAt:0,c:{},w:{}};
+  queue=[];save();
+}
+
+/* ---------- board ---------- */
+function buildBoard(){
+  var b=$("board"),h="";
+  for(var n=1;n<=N;n++){
+    var p=cellXY(n);
+    h+='<div class="cell'+(n===N?' end':'')+'" style="left:'+p.c*16.6667+'%;top:'+(4-p.r)*20+'%;background:'+PAL[(p.c+p.r)%6]+'">'+(n===N?'🏁':n)+'</div>';
+  }
+  var s='<svg viewBox="0 0 600 500" preserveAspectRatio="none">';
+  Object.keys(LAD).forEach(function(k){
+    var a=cellXY(+k),z=cellXY(LAD[k]),dx=z.x-a.x,dy=z.y-a.y,L=Math.hypot(dx,dy),nx=-dy/L*9,ny=dx/L*9;
+    s+='<g stroke-linecap="round"><line x1="'+(a.x+nx)+'" y1="'+(a.y+ny)+'" x2="'+(z.x+nx)+'" y2="'+(z.y+ny)+'" stroke="#b36b00" stroke-width="7"/><line x1="'+(a.x-nx)+'" y1="'+(a.y-ny)+'" x2="'+(z.x-nx)+'" y2="'+(z.y-ny)+'" stroke="#b36b00" stroke-width="7"/>';
+    var steps=Math.max(3,Math.round(L/28));
+    for(var i=1;i<steps;i++){var t=i/steps;s+='<line x1="'+(a.x+dx*t+nx)+'" y1="'+(a.y+dy*t+ny)+'" x2="'+(a.x+dx*t-nx)+'" y2="'+(a.y+dy*t-ny)+'" stroke="#ffb703" stroke-width="6"/>'}
+    s+='</g>';
+  });
+  Object.keys(SNK).forEach(function(k,idx){
+    var a=cellXY(+k),z=cellXY(SNK[k]),dx=z.x-a.x,dy=z.y-a.y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,o=38*(idx%2?-1:1);
+    var d='M'+a.x+' '+a.y+' C '+(a.x+dx*.25+nx*o*2)+' '+(a.y+dy*.25+ny*o*2)+', '+(a.x+dx*.75-nx*o*2)+' '+(a.y+dy*.75-ny*o*2)+', '+z.x+' '+z.y;
+    var col=["#1fc77a","#ff3d8b","#2d9cff","#9b5de5"][idx];
+    s+='<path d="'+d+'" fill="none" stroke="#2b1055" stroke-width="17" stroke-linecap="round" opacity=".9"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="22 8"/>'+
+       '<circle cx="'+a.x+'" cy="'+a.y+'" r="17" fill="'+col+'" stroke="#2b1055" stroke-width="4"/><circle cx="'+(a.x-6)+'" cy="'+(a.y-4)+'" r="4" fill="#fff"/><circle cx="'+(a.x+6)+'" cy="'+(a.y-4)+'" r="4" fill="#fff"/><circle cx="'+(a.x-6)+'" cy="'+(a.y-4)+'" r="2" fill="#000"/><circle cx="'+(a.x+6)+'" cy="'+(a.y-4)+'" r="2" fill="#000"/>';
+  });
+  s+='</svg><div class="token" id="token">🧑‍🏫</div>';
+  b.innerHTML=h+s;
+}
+function place(n){var p=cellXY(n),t=$("token");t.style.left=p.c*16.6667+"%";t.style.top=(4-p.r)*20+"%"}
+function hud(){
+  $("cName").textContent="👤 "+me.name;$("cScore").textContent="⭐ "+me.score+" pts";
+  $("cPos").textContent="📍 Square "+me.pos;$("cQ").textContent="🎯 Correct "+me.right+" / Wrong "+me.wrong;
+}
+
+/* ---------- play ---------- */
+function startGame(){buildBoard();show("play");place(me.pos);hud();nextQ()}
+function nextQ(){
+  if(!queue.length)queue=shuffle(Q.map(function(_,i){return i}));
+  cur=queue.shift();busy=false;
+  $("diceBox").classList.add("hide");$("qBox").classList.remove("hide");$("msg").textContent="";
+  $("qText").textContent=Q[cur][0];
+  var o=$("opts");o.innerHTML="";
+  Q[cur][1].forEach(function(t,i){
+    var b=document.createElement("button");b.className="opt";b.textContent="abcd"[i]+") "+t;
+    b.onclick=function(){answer(i)};o.appendChild(b);
+  });
+}
+function answer(i){
+  if(busy)return;busy=true;
+  var ok=i===Q[cur][2],bs=$("opts").children;
+  for(var k=0;k<bs.length;k++){bs[k].disabled=true}
+  bs[Q[cur][2]].classList.add("ok");if(!ok)bs[i].classList.add("no");
+  me.turns++;
+  if(ok){me.right++;me.score+=10;me.c[cur]=(me.c[cur]||0)+1}else{me.wrong++;me.w[cur]=(me.w[cur]||0)+1}
+  save();hud();
+  if(ok){
+    $("msg").textContent="🎉 Correct! You earned a dice roll";
+    setTimeout(function(){$("diceBox").classList.remove("hide");$("bRoll").disabled=false},700);
+  }else{
+    $("msg").textContent="😅 Wrong answer. You stay where you are";
+    setTimeout(nextQ,1900);
+  }
+}
+$("bRoll").onclick=function(){
+  $("bRoll").disabled=true;var d=$("dice"),faces=["⚀","⚁","⚂","⚃","⚄","⚅"];d.classList.add("roll");
+  var iv=setInterval(function(){d.textContent=faces[Math.floor(Math.random()*6)]},80);
+  setTimeout(function(){
+    clearInterval(iv);d.classList.remove("roll");
+    var r=1+Math.floor(Math.random()*6);d.textContent=faces[r-1];$("msg").textContent="🎲 You rolled: "+r;
+    move(r);
+  },900);
+};
+function hop(){var t=$("token");t.classList.remove("hop");void t.offsetWidth;t.classList.add("hop")}
+function move(r){
+  var target=Math.min(N,me.pos+r),iv=setInterval(function(){
+    if(me.pos<target){me.pos++;place(me.pos);hop()}
+    else{clearInterval(iv);setTimeout(landing,350)}
+  },260);
+}
+function landing(){
+  var to=LAD[me.pos]||SNK[me.pos];
+  if(to){
+    $("msg").textContent=LAD[me.pos]?"🪜 A ladder! Climb up to "+to:"🐍 A snake! Slide down to "+to;
+    setTimeout(function(){me.pos=to;place(me.pos);hud();save();after()},700);
+  }else{hud();save();after()}
+}
+function after(){
+  if(me.pos>=N){finish()}else setTimeout(nextQ,1100);
+}
+function finish(){
+  me.finished=true;me.finishedAt=Date.now();me.score+=50;save();hud();
+  setTimeout(showEnd,600);
+}
+
+/* ---------- ranking ---------- */
+function ranked(){
+  return all.slice().sort(function(a,b){
+    return b.score-a.score||((a.finishedAt?a.finishedAt-a.entered:9e15)-(b.finishedAt?b.finishedAt-b.entered:9e15));
+  });
+}
+function podiumHTML(list,hl){
+  var m=["🥇","🥈","🥉","4️⃣","5️⃣"];
+  if(!list.length)return'<p style="text-align:center">No results yet</p>';
+  return'<ul>'+list.slice(0,5).map(function(p,i){
+    return'<li><span style="font-size:30px">'+m[i]+'</span><span style="flex:1">'+esc(p.name)+(hl&&p.id===hl?' (you)':'')+'</span><span>⭐ '+p.score+'</span></li>';
+  }).join("")+'</ul>';
+}
+function drawEnd(){
+  var r=ranked(),pos=r.findIndex(function(p){return p.id===me.id})+1;
+  $("endTitle").textContent="Congratulations, "+me.name+"! You reached the top!";
+  $("endSub").textContent="Final score: "+me.score+" pts | Correct "+me.right+" | Wrong "+me.wrong+" | Your rank: "+pos+" of "+r.length;
+  $("endTop").innerHTML='<h3 style="text-align:center">🏅 Top 5</h3>'+podiumHTML(r,me.id);
+  $("trophy").textContent=pos===1?"🏆":"🏅";
+}
+function showEnd(){show("end");drawEnd();confetti();refreshTop(drawEnd)}
+function confetti(){
+  var E=["🎉","🎊","⭐","✨","🏆","🎈"];
+  for(var i=0;i<60;i++){
+    var s=document.createElement("span");s.className="conf";s.textContent=E[i%E.length];
+    s.style.left=Math.random()*100+"vw";s.style.animationDuration=(2.5+Math.random()*3)+"s";s.style.animationDelay=Math.random()*1.5+"s";
+    document.body.appendChild(s);setTimeout(function(x){x.remove()},8000,s);
+  }
+}
+
+/* ---------- wiring ---------- */
+function open(id){$(id).classList.add("on")}
+function closeM(id){$(id).classList.remove("on")}
+$("bName").onclick=function(){open("mName");$("inName").value=lastName;setTimeout(function(){$("inName").focus()},50)};
+$("bCancel").onclick=function(){closeM("mName")};
+function go(){
+  var n=$("inName").value.trim();
+  if(!n){$("inName").style.borderColor="#ff4b4b";return}
+  lastName=n;closeM("mName");newPlayer(n);startGame();
+}
+$("bGo").onclick=go;
+$("inName").onkeydown=function(e){if(e.key==="Enter")go()};
+$("bAgain").onclick=function(){open("mName");$("inName").value=lastName};
+$("bTop").onclick=function(){$("topList").innerHTML=podiumHTML(ranked(),me&&me.id);open("mTop");refreshTop(function(){$("topList").innerHTML=podiumHTML(ranked(),me&&me.id)})};
+$("bTopClose").onclick=function(){closeM("mTop")};
+</script>
+</body>
+</html>
