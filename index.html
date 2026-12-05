@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Snakes &amp; Ladders: Graph Description Challenge</title>
+<title>Snakes &amp; Ladders: Graph Description Challenge v2</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -79,14 +79,14 @@ td.l{text-align:left;direction:ltr}
 <body>
 <div class="wrap">
 <header>
-  <h1>🐍 Snakes &amp; Ladders 🪜 Graph Description Challenge</h1>
+  <h1>🐍 Snakes &amp; Ladders: Graph Description Challenge <small style="font-size:14px">v2</small></h1>
   <div class="tabs">
     <button class="btn y" id="bTop">🏅 Top 5</button>
   </div>
 </header>
 
 <section id="start" class="card hero">
-  <div class="emoji-row">🎲🪜🐍🏆</div>
+  <div class="emoji-row">🎲🐍🏆</div>
   <h2 class="big">Can you reach square 30?</h2>
   <p>Answer each question correctly to earn a dice roll and move forward. Ladders lift you up, snakes drag you down!</p>
   <button class="btn g" id="bName" style="font-size:22px">✍️ Enter your name &amp; start</button>
@@ -128,7 +128,7 @@ td.l{text-align:left;direction:ltr}
 </div>
 
 <div class="modal" id="mName"><div class="card hero" style="margin:0;max-width:520px">
-  <div class="emoji-row">🧑‍🏫</div>
+  <div class="emoji-row">🎓</div>
   <h2 class="big" style="font-size:34px;margin:6px 0">Teacher’s name</h2>
   <input class="name" id="inName" maxlength="40" placeholder="Type your name here" autocomplete="off">
   <p><button class="btn g" id="bGo">🚀 Start playing</button> <button class="btn" id="bCancel">Cancel</button></p>
@@ -219,7 +219,7 @@ function buildBoard(){
     s+='<path d="'+d+'" fill="none" stroke="#2b1055" stroke-width="17" stroke-linecap="round" opacity=".9"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="22 8"/>'+
        '<circle cx="'+a.x+'" cy="'+a.y+'" r="17" fill="'+col+'" stroke="#2b1055" stroke-width="4"/><circle cx="'+(a.x-6)+'" cy="'+(a.y-4)+'" r="4" fill="#fff"/><circle cx="'+(a.x+6)+'" cy="'+(a.y-4)+'" r="4" fill="#fff"/><circle cx="'+(a.x-6)+'" cy="'+(a.y-4)+'" r="2" fill="#000"/><circle cx="'+(a.x+6)+'" cy="'+(a.y-4)+'" r="2" fill="#000"/>';
   });
-  s+='</svg><div class="token" id="token">🧑‍🏫</div>';
+  s+='</svg><div class="token" id="token">🎓</div>';
   b.innerHTML=h+s;
 }
 function place(n){var p=cellXY(n),t=$("token");t.style.left=p.c*16.6667+"%";t.style.top=(4-p.r)*20+"%"}
@@ -276,7 +276,7 @@ function move(r){
 function landing(){
   var to=LAD[me.pos]||SNK[me.pos];
   if(to){
-    $("msg").textContent=LAD[me.pos]?"🪜 A ladder! Climb up to "+to:"🐍 A snake! Slide down to "+to;
+    $("msg").textContent=LAD[me.pos]?"⬆️ A ladder! Climb up to "+to:"🐍 A snake! Slide down to "+to;
     setTimeout(function(){me.pos=to;place(me.pos);hud();save();after()},700);
   }else{hud();save();after()}
 }
